@@ -15,7 +15,14 @@ function getSmtpCredentials() {
   return { smtpUser, smtpPass };
 }
 
-type MailMessage = { to: string; subject: string; text: string; html: string };
+type MailMessage = { to: string; subject: string; text: string; html?: string };
+
+export interface BrevoSendOptions extends MailMessage {
+  senderEmail?: string;
+  senderName?: string;
+  replyTo?: { email: string; name?: string };
+  headers?: Record<string, string>;
+}
 
 function parseSender(raw: string | undefined, fallbackEmail?: string): { name: string; email: string } | null {
   const value = raw?.trim();
@@ -31,6 +38,56 @@ function parseSender(raw: string | undefined, fallbackEmail?: string): { name: s
   return fallbackEmail ? { name: "AI Sales Agent", email: fallbackEmail } : null;
 }
 
+export function hasBrevoConfigured(): boolean {
+  return Boolean(process.env.BREVO_API_KEY?.trim());
+}
+
+/** Sends one email through Brevo's HTTPS v3 API (works on hosts that block outbound SMTP ports). */
+export async function sendViaBrevo(opts: BrevoSendOptions): Promise<void> {
+  const brevoKey = process.env.BREVO_API_KEY?.trim();
+  if (!brevoKey) {
+    throw new Error("BREVO_API_KEY is not configured.");
+  }
+  const { smtpUser } = getSmtpCredentials();
+  // Ignore Resend's sandbox sender if it was left in MAIL_FROM when switching to Brevo.
+  const mailFrom = process.env.MAIL_FROM?.trim();
+  const usableMailFrom = mailFrom && !/@resend\.dev\b/i.test(mailFrom) ? mailFrom : undefined;
+  const sender = parseSender(process.env.BREVO_SENDER_EMAIL?.trim() || usableMailFrom, smtpUser || opts.senderEmail);
+  if (!sender) {
+    throw new Error("Brevo requires a sender email. Set MAIL_FROM or SMTP_USER to the email verified in your Brevo account.");
+  }
+  if (opts.senderName?.trim() && !usableMailFrom && !process.env.BREVO_SENDER_EMAIL?.trim()) {
+    sender.name = opts.senderName.trim();
+  }
+
+  const payload: Record<string, unknown> = {
+    sender,
+    to: [{ email: opts.to }],
+    subject: opts.subject,
+    textContent: opts.text,
+  };
+  if (opts.html) payload.htmlContent = opts.html;
+  if (opts.replyTo?.email) {
+    payload.replyTo = opts.replyTo.name?.trim()
+      ? { email: opts.replyTo.email, name: opts.replyTo.name.trim() }
+      : { email: opts.replyTo.email };
+  }
+  if (opts.headers && Object.keys(opts.headers).length > 0) {
+    payload.headers = opts.headers;
+  }
+
+  const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: { accept: "application/json", "api-key": brevoKey, "content-type": "application/json" },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!res.ok) {
+    const detail = (await res.text().catch(() => "")).slice(0, 300);
+    throw new Error(`Brevo rejected the email (HTTP ${res.status}) ${detail}`.trim());
+  }
+}
+
 /**
  * Sends one email. Order of preference:
  *  1. BREVO_API_KEY set   -> Brevo over HTTPS (300/day free, sends to any email from a verified Gmail; works on hosts that block SMTP ports).
@@ -40,36 +97,13 @@ function parseSender(raw: string | undefined, fallbackEmail?: string): { name: s
  * Returns false when no mail provider is configured; throws when sending fails.
  */
 async function deliver(msg: MailMessage): Promise<boolean> {
-  const brevoKey = process.env.BREVO_API_KEY?.trim();
-  const resendKey = process.env.RESEND_API_KEY?.trim();
-  const { smtpUser, smtpPass } = getSmtpCredentials();
-
-  if (brevoKey) {
-    // Ignore Resend's sandbox sender if it was left in MAIL_FROM when switching to Brevo.
-    const mailFrom = process.env.MAIL_FROM?.trim();
-    const usableMailFrom = mailFrom && !/@resend\.dev\b/i.test(mailFrom) ? mailFrom : undefined;
-    const sender = parseSender(process.env.BREVO_SENDER_EMAIL?.trim() || usableMailFrom, smtpUser);
-    if (!sender) {
-      throw new Error("Brevo requires a sender email. Set MAIL_FROM or SMTP_USER to the email verified in your Brevo account.");
-    }
-    const res = await fetch("https://api.brevo.com/v3/smtp/email", {
-      method: "POST",
-      headers: { accept: "application/json", "api-key": brevoKey, "content-type": "application/json" },
-      body: JSON.stringify({
-        sender,
-        to: [{ email: msg.to }],
-        subject: msg.subject,
-        textContent: msg.text,
-        htmlContent: msg.html,
-      }),
-      signal: AbortSignal.timeout(15_000),
-    });
-    if (!res.ok) {
-      const detail = (await res.text().catch(() => "")).slice(0, 300);
-      throw new Error(`Brevo rejected the email (HTTP ${res.status}) ${detail}`.trim());
-    }
+  if (hasBrevoConfigured()) {
+    await sendViaBrevo(msg);
     return true;
   }
+
+  const resendKey = process.env.RESEND_API_KEY?.trim();
+  const { smtpUser, smtpPass } = getSmtpCredentials();
 
   if (resendKey) {
     const from = process.env.MAIL_FROM?.trim() || (smtpUser ? `AI Sales Agent <${smtpUser}>` : "AI Sales Agent <onboarding@resend.dev>");
