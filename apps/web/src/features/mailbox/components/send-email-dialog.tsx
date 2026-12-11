@@ -46,7 +46,7 @@ export function SendEmailDialog({ draft, leadName, leadEmail, testRedirectTo, on
   };
 
   return <Dialog open={!!draft} onOpenChange={(open) => { if (!open && !busy) onClose(); }}>
-    <DialogContent className="max-h-[90vh] overflow-y-auto" style={{ width: "min(100% - 2rem, max(70vw, 28rem))", maxWidth: "min(100% - 2rem, max(70vw, 28rem))" }}>
+    <DialogContent className="max-h-[90dvh] overflow-y-auto" style={{ width: "min(100% - 2rem, max(70vw, 28rem))", maxWidth: "min(100% - 2rem, max(70vw, 28rem))" }}>
       <DialogHeader>
         <DialogTitle>Review and send</DialogTitle>
         <DialogDescription>This email is sent from your connected mailbox only after you approve it. You can edit it first.</DialogDescription>

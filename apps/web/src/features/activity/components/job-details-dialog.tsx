@@ -29,7 +29,7 @@ export function JobDetailsDialog({ job, open, onOpenChange, now }: { job: Activi
               <DialogDescription>{job.lead.name ? (job.lead.context ? `${job.lead.name} (${job.lead.context})` : job.lead.name) : (job.lead.context || "General activity · not linked to a specific lead")}</DialogDescription>
             </DialogHeader>
 
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
+            <dl className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
               <Item label="Status"><StatusPill status={job.status} /></Item>
               <Item label="Agent">{job.agent}</Item>
               <Item label="Started">

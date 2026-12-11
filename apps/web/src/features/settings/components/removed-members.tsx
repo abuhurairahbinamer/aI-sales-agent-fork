@@ -62,11 +62,11 @@ export function RemovedMembers({ onRestored }: { onRestored: () => void }) {
         </div>
       ) : (
         <div className="overflow-hidden rounded-xl border border-border bg-card transition-all duration-200 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5">
-          <Table className="min-w-[720px]">
+          <Table className="md:min-w-[720px]">
             <TableHeader className="bg-background">
               <TableRow className="hover:bg-transparent">
                 {["Member", "Role", "Removed", "Time left"].map((h) => (
-                  <TableHead key={h} className="px-4 text-xs font-medium tracking-wider text-muted-foreground uppercase first:px-5">{h}</TableHead>
+                  <TableHead key={h} className={cn("px-4 text-xs font-medium tracking-wider text-muted-foreground uppercase first:px-5", (h === "Role" || h === "Removed") && "hidden md:table-cell")}>{h}</TableHead>
                 ))}
                 <TableHead className="px-5 text-right text-xs font-medium tracking-wider text-muted-foreground uppercase">Actions</TableHead>
               </TableRow>
@@ -85,11 +85,13 @@ export function RemovedMembers({ onRestored }: { onRestored: () => void }) {
                         <div className="flex min-w-0 flex-col">
                           <span className="[overflow-wrap:anywhere] text-sm font-medium text-foreground">{m.name}</span>
                           <span className="[overflow-wrap:anywhere] text-xs text-muted-foreground">{m.email}</span>
+                          {/* Role and Removed columns are hidden on phones, so they show here instead */}
+                          <span className="mt-1 text-[11px] text-muted-foreground md:hidden">{m.role} · {m.reason === "SELF" ? "Deleted their own account" : `Removed by ${m.removedBy ?? "an admin"}`} · {dateText(m.removedAt)}</span>
                         </div>
                       </div>
                     </TableCell>
-                    <TableCell className="px-4 py-2 text-xs text-foreground">{m.role}</TableCell>
-                    <TableCell className="px-4 py-2">
+                    <TableCell className="hidden px-4 py-2 text-xs text-foreground md:table-cell">{m.role}</TableCell>
+                    <TableCell className="hidden px-4 py-2 md:table-cell">
                       <div className="flex flex-col text-xs">
                         <span className="text-foreground">{m.reason === "SELF" ? "Deleted their own account" : `Removed by ${m.removedBy ?? "an admin"}`}</span>
                         <span className="text-muted-foreground">{dateText(m.removedAt)}</span>

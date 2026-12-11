@@ -26,7 +26,7 @@ const css = `
 /** Simple read-only page for the Terms of Service and Privacy Policy, on the same gradient backdrop as sign up. */
 export function LegalPage({ title, sections }: { title: string; sections: LegalSection[] }) {
   return (
-    <main className="relative isolate flex min-h-screen flex-col items-center justify-center p-4">
+    <main className="relative isolate flex min-h-dvh flex-col items-center justify-center p-4">
       <style>{css}</style>
       <Backdrop />
       <Brand />

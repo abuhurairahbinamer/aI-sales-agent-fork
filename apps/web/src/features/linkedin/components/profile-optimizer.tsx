@@ -176,7 +176,7 @@ export function ProfileOptimizer() {
   const allOpen = total > 0 && openKeys.size === total;
 
   return (
-    <main className={cn("mx-auto flex w-full max-w-[1280px] flex-col gap-6 p-6 lg:p-8", HOVER_BUTTONS)}>
+    <main className={cn("mx-auto flex w-full max-w-[1280px] flex-col gap-6 p-4 sm:p-6 lg:p-8", HOVER_BUTTONS)}>
       <PageHeader
         title="Profile Optimizer"
         description={canEdit ? "Tell us your niche, share your current LinkedIn text, and get a clear list of changes to make." : "Suggested changes for your LinkedIn profile. You can copy any of them; an Owner or Admin keeps the list up to date."}
@@ -470,8 +470,8 @@ function SuggestionCard({
             {s.why}
           </p>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 max-sm:justify-end">
+            <div className="flex flex-wrap items-center gap-2 max-sm:justify-end">
               <Button size="lg" onClick={copy}><ClipboardCopy /> Copy suggestion</Button>
               <Button size="lg" variant="outline" onClick={onGuide}>Open on LinkedIn <ExternalLink className="size-3.5" /></Button>
             </div>

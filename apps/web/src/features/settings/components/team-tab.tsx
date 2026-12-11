@@ -105,7 +105,7 @@ export function TeamTab() {
           <h2 className="flex items-center gap-2.5 text-base font-semibold text-foreground"><span className="flex size-8 items-center justify-center rounded-lg border border-primary/30 bg-primary-soft text-primary"><Users className="size-[18px]" /></span>Team Members &amp; Permissions</h2>
           <p className="mt-0.5 text-xs text-muted-foreground">Invite people to your workspace and set what they can do.</p>
         </div>
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2 max-sm:justify-end">
           {isOwner && (
             <Button variant="outline" className="h-9 gap-1.5 px-4 text-sm font-semibold" onClick={() => openTransfer(null)}>
               <Crown className="size-[18px]" />
@@ -120,13 +120,13 @@ export function TeamTab() {
       </div>
 
       <div className={cn("overflow-hidden rounded-xl border border-border bg-card", CARD_HOVER)}>
-        <Table className="min-w-[640px]">
+        <Table className="max-md:table-fixed md:min-w-[640px]">
           <TableHeader className="bg-background">
             <TableRow className="hover:bg-transparent">
               {["Member", "Role", "Status"].map((h) => (
-                <TableHead key={h} className="px-4 text-xs font-medium tracking-wider text-muted-foreground uppercase first:px-5">{h}</TableHead>
+                <TableHead key={h} className={cn("px-4 text-xs font-medium tracking-wider text-muted-foreground uppercase first:px-5", h === "Status" && "hidden md:table-cell", h === "Member" && "max-md:px-3 max-md:first:px-3", h === "Role" && "max-md:w-28 max-md:px-0")}>{h}</TableHead>
               ))}
-              <TableHead className="px-5 text-right text-xs font-medium tracking-wider text-muted-foreground uppercase">Actions</TableHead>
+              <TableHead className="px-5 text-right text-xs font-medium tracking-wider text-muted-foreground uppercase max-md:w-11 max-md:px-0"><span className="max-md:sr-only">Actions</span></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -135,8 +135,8 @@ export function TeamTab() {
               const statusTone = m.status === "Email failed" ? "destructive" : pending ? "warning" : "success";
               return (
                 <TableRow key={m.id} className={cn("h-14", CARD_ROW)}>
-                  <TableCell className="px-5 py-2">
-                    <div className="flex min-w-0 items-center gap-3">
+                  <TableCell className="px-5 py-2 max-md:px-3 max-md:whitespace-normal">
+                    <div className="flex min-w-0 items-center gap-3 max-md:gap-2">
                       {pending ? (
                         <div className="flex size-8 shrink-0 items-center justify-center rounded-full border border-dashed border-warning/50 bg-warning-soft text-xs font-semibold text-warning">
                           {initials(m.name)}
@@ -150,15 +150,16 @@ export function TeamTab() {
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell className="px-4 py-2">
+                  <TableCell className="px-4 py-2 max-md:px-0">
                     {/* same width for Owner / Admin / Member, own chevron so the spacing doesn't depend on the browser */}
+                    <div className="flex flex-col items-start gap-1.5">
                     <div className="relative w-28">
                       <select
                         aria-label={`Role for ${m.name}`}
                         value={m.role}
                         disabled={isMe(m) || !canManage || m.role === "Owner"}
                         onChange={(e) => setRole(m, e.target.value as TeamRole)}
-                        className="h-8 w-full cursor-pointer appearance-none rounded-lg border border-border bg-secondary pr-8 pl-3 text-xs font-medium text-foreground outline-none transition-colors hover:border-primary/40 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:border-border [&>option]:bg-popover"
+                        className="h-8 w-full cursor-pointer appearance-none max-md:h-7 max-md:pr-6 max-md:pl-2.5 max-md:text-[11px] rounded-lg border border-border bg-secondary pr-8 pl-3 text-xs font-medium text-foreground outline-none transition-colors hover:border-primary/40 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:border-border [&>option]:bg-popover"
                       >
                         <option disabled={!isOwner && m.role !== "Owner"}>Owner</option>
                         <option>Admin</option>
@@ -166,14 +167,20 @@ export function TeamTab() {
                       </select>
                       <ChevronDown className="pointer-events-none absolute top-1/2 right-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
                     </div>
+                    {/* the Status column is hidden on phones, so the status shows here, under the role button */}
+                    <span className={cn("inline-flex w-fit items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-medium md:hidden", STATUS_TONES[statusTone].badge)} title={(pending && m.reason) || undefined}>
+                      <span className={cn("size-1.5 rounded-full", STATUS_TONES[statusTone].dot)} />
+                      {m.status}
+                    </span>
+                    </div>
                   </TableCell>
-                  <TableCell className="px-4 py-2">
+                  <TableCell className="hidden px-4 py-2 md:table-cell">
                     <span className={cn("inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium", STATUS_TONES[statusTone].badge)} title={(pending && m.reason) || undefined}>
                       <span className={cn("size-1.5 rounded-full", STATUS_TONES[statusTone].dot)} />
                       {m.status}
                     </span>
                   </TableCell>
-                  <TableCell className="px-5 py-2 text-right">
+                  <TableCell className="px-5 py-2 text-right max-md:pr-2 max-md:pl-1 max-md:text-left">
                     <DropdownMenu>
                       <DropdownMenuTrigger
                         disabled={!canManage || m.role === "Owner"}

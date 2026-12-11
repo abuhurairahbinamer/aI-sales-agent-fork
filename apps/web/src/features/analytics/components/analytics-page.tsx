@@ -61,7 +61,7 @@ export function AnalyticsPage() {
   const linkedin = byId("linkedin");
 
   return (
-    <main className={cn("mx-auto w-full max-w-[1600px] p-6 lg:p-8", HOVER_BUTTONS)}>
+    <main className={cn("mx-auto w-full max-w-[1600px] p-4 sm:p-6 lg:p-8", HOVER_BUTTONS)}>
       {state.status === "loading" && <AnalyticsSkeleton />}
       {state.status === "error" && <AnalyticsError message={state.message} onRetry={reload} />}
 
@@ -73,7 +73,7 @@ export function AnalyticsPage() {
                 <h1 className="text-2xl font-semibold tracking-tight text-foreground">Analytics</h1>
                 <p className="text-sm text-muted-foreground">How your pipeline, outreach, agents and LinkedIn are performing.</p>
               </div>
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3 max-sm:justify-end">
                 <PeriodTabs value={period} onChange={setPeriod} />
                 <Button variant="default" onClick={() => downloadCsv(view)} className={cn("gap-2", TONES.pink.btn)}>
                   <Download className="size-4" /> Export

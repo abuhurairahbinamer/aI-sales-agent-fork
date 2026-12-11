@@ -170,7 +170,7 @@ function ProfileForm({ initial }: { initial: UserProfile }) {
         description="Manage your credentials, direct avatar, and security clearance."
         aside={<Pill tone="success">Workspace {roleLabel}</Pill>}
       >
-        <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
+        <div className="flex flex-row flex-wrap items-center gap-x-4 gap-y-3 sm:flex-nowrap sm:gap-5">
           <div className="relative flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-primary bg-primary-soft text-xl font-semibold text-primary">
             {avatar ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -179,8 +179,8 @@ function ProfileForm({ initial }: { initial: UserProfile }) {
               initials(name)
             )}
           </div>
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-2.5">
+          <div className="contents sm:flex sm:flex-col sm:gap-2">
+            <div className="flex items-center gap-2.5 max-sm:ml-auto">
               <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={onPickPhoto} />
               <Button variant="outline" className="h-8 px-3 text-xs" onClick={() => fileRef.current?.click()}>
                 Change photo
@@ -189,7 +189,7 @@ function ProfileForm({ initial }: { initial: UserProfile }) {
                 Remove
               </Button>
             </div>
-            <p className="text-xs text-muted-foreground">Supported files: JPG, PNG or WEBP. Max resolution 800x800px (2MB max).</p>
+            <p className="text-xs text-muted-foreground max-sm:w-full max-sm:text-left">Supported files: JPG, PNG or WEBP. Max resolution 800x800px (2MB max).</p>
           </div>
         </div>
 
@@ -274,7 +274,7 @@ function ProfileForm({ initial }: { initial: UserProfile }) {
             <span className="text-sm font-semibold text-foreground">Active Session Clearance</span>
             <span className="text-xs text-muted-foreground">Currently signed in on this device</span>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 max-sm:flex-wrap max-sm:justify-end max-sm:self-end">
             <Button variant="outline" className="h-8 px-3 text-xs" disabled={othersBusy} onClick={signOutOthers}>
               {othersBusy && <Loader2 className="animate-spin" />}
               Sign out other sessions
@@ -297,7 +297,7 @@ function ProfileForm({ initial }: { initial: UserProfile }) {
             <span className="text-sm font-semibold text-foreground">Delete account</span>
             <span className="text-xs text-muted-foreground">Deactivate this account and start its 30-day recovery period.</span>
           </div>
-          <Button variant="ghost" className="h-8 gap-2 px-3 text-xs text-destructive hover:bg-destructive-soft" onClick={() => setDeleteOpen(true)}>
+          <Button variant="ghost" className="h-8 gap-2 px-3 text-xs text-destructive hover:bg-destructive-soft max-sm:self-end" onClick={() => setDeleteOpen(true)}>
             <Trash2 className="size-4" /> Delete Account
           </Button>
         </div>

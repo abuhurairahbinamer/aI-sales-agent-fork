@@ -89,7 +89,7 @@ export function Topbar({ onMenuClick }: { onMenuClick: () => void }) {
   return (
     <header className="fixed top-0 right-0 left-0 z-30 border-b border-sidebar-border bg-sidebar/95 backdrop-blur-xl lg:left-60">
       {/* same centred 1280px column + side padding as the pages below, so the search box lines up with their content */}
-      <div className="mx-auto flex h-16 w-full max-w-[1280px] items-center justify-between gap-3 px-6 lg:px-8">
+      <div className="mx-auto flex h-16 w-full max-w-[1280px] items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6 lg:px-8">
       <div className="flex min-w-0 flex-1 items-center gap-2">
         <Button
           variant="ghost"

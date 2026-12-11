@@ -199,14 +199,18 @@ export function ContentEngine({ initialTab }: { initialTab?: TabId } = {}) {
   const selected = pending.find((s) => s.id === selectedId) ?? null;
 
   return (
-    <main className={cn("mx-auto flex w-full max-w-[1280px] flex-col gap-6 p-6 lg:p-8", HOVER_BUTTONS)}>
+    <main className={cn("mx-auto flex w-full max-w-[1280px] flex-col gap-6 p-4 sm:p-6 lg:p-8", HOVER_BUTTONS)}>
       <div className={cn("flex flex-col gap-2 rounded-xl border border-border bg-card px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between", CARD_HOVER)}>
-        <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-muted-foreground">
+        <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-muted-foreground max-sm:flex-col max-sm:items-start max-sm:gap-y-2.5 max-sm:text-left">
           <span className="flex items-center gap-1.5"><Clock className="size-4 text-sky-700 dark:text-sky-400" /> Post reminder daily at <b className="font-semibold text-foreground">{fmtTime(remindAt)}</b></span>
-          <span className="flex items-center gap-1.5"><Video className="size-4 text-muted-foreground" /> Create a narrated video with topic-matched footage, or record yourself.</span>
-          <a href="https://pixabay.com" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2">Footage provided by Pixabay</a>
+          <span className="flex items-start gap-1.5"><Video className="size-4 shrink-0 text-muted-foreground max-sm:mt-0.5" /> Create a narrated video with topic-matched footage, or record yourself.</span>
+          <a href="https://pixabay.com" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2 max-sm:hidden">Footage provided by Pixabay</a>
         </p>
-        {canEditWorkspace && <Button variant="ghost" size="sm" onClick={() => setAvatarOpen(true)}><Settings2 /> Reminder</Button>}
+        {/* Phones: the Pixabay credit and the Reminder button share one row (the credit is repeated here and hidden above); from sm up this wrapper disappears and the layout is as before. */}
+        <div className="flex items-center justify-between gap-3 sm:contents">
+          <a href="https://pixabay.com" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2 sm:hidden">Footage provided by Pixabay</a>
+          {canEditWorkspace && <Button variant="ghost" size="sm" className="max-sm:border max-sm:border-border" onClick={() => setAvatarOpen(true)}><Settings2 /> Reminder</Button>}
+        </div>
       </div>
 
       <PageHeader
@@ -819,8 +823,8 @@ function PostedCard({ s, onFlagDeleted, onAddLink, onRemove }: { s: ContentScrip
         <span className="text-xs text-muted-foreground">{fmtDate(s.postedAt, true)}</span>
       </div>
       <p className={cn("text-sm font-semibold text-foreground", s.postDeleted && "text-muted-foreground line-through")}>{s.title}</p>
-      <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2">
-        <Button size="sm" variant="outline" onClick={view} disabled={checking}>
+      <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 max-sm:justify-end">
+        <Button size="sm" variant="outline" className="max-sm:mr-auto" onClick={view} disabled={checking}>
           {checking ? <Loader2 className="animate-spin" /> : <ExternalLink />} {checking ? "Checking…" : s.postUrl ? "View post on LinkedIn" : "View in LinkedIn activity"}
         </Button>
         {s.postUrl ? (

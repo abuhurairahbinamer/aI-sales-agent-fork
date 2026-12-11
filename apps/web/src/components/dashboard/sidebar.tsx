@@ -116,7 +116,7 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
 
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-60 flex-col justify-between border-r border-sidebar-border bg-sidebar transition-transform duration-200 select-none lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-50 flex w-[min(15rem,85vw)] flex-col justify-between lg:w-60 border-r border-sidebar-border bg-sidebar transition-transform duration-200 select-none lg:translate-x-0",
           open ? "translate-x-0" : "-translate-x-full",
         )}
       >
@@ -136,7 +136,7 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
           </Link>
 
           {/* navigation */}
-          <nav aria-label="Main" className="flex-1 space-y-4 overflow-y-auto px-2 py-3">
+          <nav aria-label="Main" className="flex-1 space-y-4 overflow-y-auto overscroll-contain px-2 py-3">
             {NAV_SECTIONS.map((section, i) => (
               <div key={section.title ?? i} className={cn(i > 0 && "pt-1")}>
                 {section.title && (

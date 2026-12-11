@@ -68,7 +68,7 @@ export function IntegrationsPage() {
   const allowed = role === null ? null : can.connectIntegrations(role);
   const isOwner = role !== null && can.manageUsageAndBilling(role);
 
-  if (allowed === null) return <main className="mx-auto w-full max-w-[1600px] p-6 lg:p-8" aria-busy />;
+  if (allowed === null) return <main className="mx-auto w-full max-w-[1600px] p-4 sm:p-6 lg:p-8" aria-busy />;
 
   if (!allowed) {
     return (
@@ -88,7 +88,7 @@ export function IntegrationsPage() {
   }
 
   return (
-    <main className={cn("mx-auto w-full max-w-[1600px] p-6 lg:p-8", HOVER_BUTTONS)}>
+    <main className={cn("mx-auto w-full max-w-[1600px] p-4 sm:p-6 lg:p-8", HOVER_BUTTONS)}>
       <div className="flex w-full flex-col gap-6">
         <Reveal>
           <header className="space-y-1">

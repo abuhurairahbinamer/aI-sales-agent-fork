@@ -27,6 +27,30 @@
   background-clip: content-box;
 }
 
+/* Phones: stop the browser from re-scaling text, and never let one wide element create a sideways scroll for the whole page. */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+/*
+ * iOS Safari zooms the whole page when a field under 16px is focused. Keep fields at 16px on phones and tablets
+ * (this is deliberately outside any @layer so it also wins over the text-xs / text-sm classes on individual inputs).
+ */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -34,6 +58,26 @@
 
   body {
     @apply bg-background text-foreground;
+  }
+
+  /*
+   * Paragraphs are justified, with automatic hyphenation (the page is lang="en") so narrow phone columns do not get big gaps.
+   * Anything with an explicit text-center / text-left / text-right class still wins, because utilities sit above this layer,
+   * and paragraphs inside a centred or right-aligned block keep that alignment. The last line of a paragraph is never stretched.
+   */
+  p {
+    text-align: justify;
+    text-justify: inter-word;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+    overflow-wrap: break-word;
+  }
+  :where(.text-center, .text-right) p {
+    text-align: inherit;
+  }
+  /* long single-token strings (emails, URLs) must not be hyphenated */
+  p :where(a, code, time) {
+    hyphens: none;
   }
 
   /* One hover feel everywhere: anything clickable shows a hand and eases between states */

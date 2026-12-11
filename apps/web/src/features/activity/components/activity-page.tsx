@@ -15,6 +15,7 @@ import type { ActivityJob, ActivityTab } from "../types";
 import { ActivityEmpty, ActivityError, ActivitySkeleton } from "./activity-states";
 import { JobDetailsDialog } from "./job-details-dialog";
 import { JobRow } from "./job-row";
+import { ScrollableTablist } from "@/components/ui/scrollable-tablist";
 
 const PAGE_SIZE = 10;
 
@@ -73,7 +74,7 @@ export function ActivityPage() {
   const viewedJob = viewed ? (jobs.find((j) => j.id === viewed.id) ?? viewed) : null;
 
   return (
-    <main className="mx-auto w-full max-w-[1280px] p-6 lg:p-8">
+    <main className="mx-auto w-full max-w-[1280px] p-4 sm:p-6 lg:p-8">
       {state.status === "loading" && <ActivitySkeleton />}
       {state.status === "error" && <ActivityError message={state.message} onRetry={reload} />}
 
@@ -87,7 +88,7 @@ export function ActivityPage() {
           </Reveal>
 
           <Reveal delay={80} className="flex flex-col gap-6">
-            <div role="tablist" aria-label="Filter activity" className="flex h-10 items-center gap-1 overflow-x-auto border-b border-border whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <ScrollableTablist role="tablist" aria-label="Filter activity" className="flex h-10 items-center gap-1 overflow-x-auto border-b border-border whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {TABS.map(({ id, label }) => {
                 const active = tab === id;
                 return (
@@ -108,7 +109,7 @@ export function ActivityPage() {
                   </button>
                 );
               })}
-            </div>
+            </ScrollableTablist>
 
             <section id="activity-panel" role="tabpanel" aria-labelledby={`activity-tab-${tab}`} className="overflow-hidden rounded-xl border border-border bg-card transition-all duration-200 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5">
               {filtered.length === 0 ? (
@@ -117,11 +118,12 @@ export function ActivityPage() {
                 <>
                   <Table className="w-full table-fixed">
                     <colgroup>
-                      <col style={{ width: "36%" }} />
-                      <col style={{ width: "calc((64% - 48px) / 3)" }} />
-                      <col style={{ width: "calc((64% - 48px) / 3)" }} />
-                      <col style={{ width: "calc((64% - 48px) / 3)" }} />
-                      <col style={{ width: "48px" }} />
+                      {/* phones show Task, Status and the menu only (Lead and Agent move under the task title) */}
+                      <col className="md:w-[36%]" />
+                      <col className="hidden md:table-column md:w-[calc((64%-48px)/3)]" />
+                      <col className="hidden md:table-column md:w-[calc((64%-48px)/3)]" />
+                      <col className="w-28 md:w-[calc((64%-48px)/3)]" />
+                      <col className="w-12" />
                     </colgroup>
                     <TableHeader className="bg-muted/60">
                       <TableRow className="h-11 border-border hover:bg-transparent">
@@ -132,6 +134,7 @@ export function ActivityPage() {
                               "px-4 text-xs font-semibold tracking-wider text-muted-foreground uppercase",
                               c.align === "center" && "text-center",
                               c.align === "right" && "text-right",
+                              (i === 1 || i === 2) && "hidden md:table-cell",
                             )}
                           >
                             {c.label || <span className="sr-only">Actions</span>}

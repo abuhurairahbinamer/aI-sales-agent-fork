@@ -131,10 +131,10 @@ export const OpportunityCard = memo(function OpportunityCard({
         )}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-col gap-2.5 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-2">
+        <div className="flex items-center gap-2 md:flex-wrap">
           {dismissed ? (
-            <Button variant="destructive" size="lg" disabled={busy} onClick={() => onRestore(item)}>
+            <Button variant="destructive" size="lg" disabled={busy} onClick={() => onRestore(item)} className="max-md:h-10 max-md:flex-1">
               {busy ? <Loader2 className="animate-spin" /> : <RotateCcw />}
               Restore
             </Button>
@@ -142,24 +142,24 @@ export const OpportunityCard = memo(function OpportunityCard({
             <>
               {saved ? (
                 item.leadId ? (
-                  <Link href={`/leads/${item.leadId}`} className={cn(buttonVariants({ variant: "secondary", size: "lg" }), "text-success")}>
+                  <Link href={`/leads/${item.leadId}`} className={cn(buttonVariants({ variant: "secondary", size: "lg" }), "text-success max-md:h-10 max-md:flex-1")}>
                     <CircleCheck />
                     View lead
                   </Link>
                 ) : (
-                  <Button variant="secondary" size="lg" disabled>
+                  <Button variant="secondary" size="lg" disabled className="max-md:h-10 max-md:flex-1">
                     <CircleCheck />
                     Saved
                   </Button>
                 )
               ) : (
-                <Button size="lg" disabled={busy} onClick={() => onSave(item)}>
+                <Button size="lg" disabled={busy} onClick={() => onSave(item)} className="max-md:h-10 max-md:flex-1">
                   {busy ? <Loader2 className="animate-spin" /> : <UserPlus />}
                   Save as Lead
                 </Button>
               )}
               {!saved && (
-                <Button variant="ghost" size="lg" disabled={busy} onClick={() => onDismiss(item)} className="text-muted-foreground">
+                <Button variant="ghost" size="lg" disabled={busy} onClick={() => onDismiss(item)} className="text-muted-foreground max-md:h-10 max-md:flex-1 max-md:border-border">
                   <X />
                   Dismiss
                 </Button>
@@ -167,8 +167,8 @@ export const OpportunityCard = memo(function OpportunityCard({
             </>
           )}
         </div>
-        <div className="flex items-center gap-1">
-          <a href={item.url} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ variant: "ghost", size: "lg" }), "text-muted-foreground")}>
+        <div className="flex items-center gap-1 max-md:gap-2 max-md:border-t max-md:border-border max-md:pt-2.5">
+          <a href={item.url} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ variant: "ghost", size: "lg" }), "text-muted-foreground max-md:h-10 max-md:flex-1 max-md:border-border")}>
             Open source
             <ExternalLink className="size-3.5" />
           </a>
@@ -178,7 +178,7 @@ export const OpportunityCard = memo(function OpportunityCard({
             onClick={() => setDeleteOpen(true)}
             aria-label={`Delete ${item.title}`}
             title="Delete for the whole team"
-            className="inline-flex size-8 items-center justify-center rounded-lg text-destructive outline-none transition-colors hover:bg-destructive-soft focus-visible:ring-2 focus-visible:ring-destructive/40 disabled:pointer-events-none disabled:opacity-50"
+            className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-destructive outline-none max-md:size-10 max-md:border max-md:border-destructive/30 transition-colors hover:bg-destructive-soft focus-visible:ring-2 focus-visible:ring-destructive/40 disabled:pointer-events-none disabled:opacity-50"
           >
             <Trash2 className="size-4" />
           </button>

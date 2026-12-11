@@ -14,6 +14,7 @@ import { OutreachTab } from "./outreach-tab";
 import { ProfileTab } from "./profile-tab";
 import { TeamTab } from "./team-tab";
 import { UsageTab } from "./usage-tab";
+import { ScrollableTablist } from "@/components/ui/scrollable-tablist";
 
 type TabDef = { id: SettingsTabId; label: string; icon: LucideIcon; tone: Tone; allow?: (r: AppRole) => boolean };
 
@@ -43,7 +44,7 @@ export function SettingsPage() {
   const go = (id: SettingsTabId) => router.replace(id === "profile" ? pathname : `${pathname}?tab=${id}`, { scroll: false });
 
   return (
-    <main className={cn("mx-auto flex w-full max-w-[1280px] flex-col gap-6 p-6 lg:p-8", HOVER_BUTTONS)}>
+    <main className={cn("mx-auto flex w-full max-w-[1280px] flex-col gap-6 p-4 sm:p-6 lg:p-8", HOVER_BUTTONS)}>
       <Reveal>
         <header className="space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight text-foreground">Settings</h1>
@@ -54,7 +55,7 @@ export function SettingsPage() {
       </Reveal>
 
       <div>
-        <div role="tablist" aria-label="Settings sections" className="flex w-full items-center gap-1 overflow-x-auto overflow-y-hidden border-b border-border whitespace-nowrap [scrollbar-width:none] sm:gap-2 [&::-webkit-scrollbar]:hidden">
+        <ScrollableTablist role="tablist" aria-label="Settings sections" className="flex w-full items-center gap-1 overflow-x-auto overflow-y-hidden border-b border-border whitespace-nowrap [scrollbar-width:none] sm:gap-2 [&::-webkit-scrollbar]:hidden">
           {visibleTabs.map(({ id, label, icon: Icon, tone }) => {
             const active = tab === id;
             const tabLabel = id === "notifications" && role !== "OWNER" ? "Notifications" : label;
@@ -77,7 +78,7 @@ export function SettingsPage() {
               </button>
             );
           })}
-        </div>
+        </ScrollableTablist>
       </div>
 
       <Reveal key={tab}>

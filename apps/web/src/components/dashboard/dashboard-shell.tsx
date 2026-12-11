@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { Sidebar } from "./sidebar";
 import { Topbar } from "./topbar";
@@ -10,8 +10,18 @@ import { SetupReminder } from "./setup-reminder";
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const [navOpen, setNavOpen] = useState(false);
 
+  // While the mobile drawer is open the page behind it must not scroll, and Escape closes it.
+  useEffect(() => {
+    if (!navOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setNavOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => { document.body.style.overflow = previous; window.removeEventListener("keydown", onKey); };
+  }, [navOpen]);
+
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-dvh bg-background text-foreground">
       {/* useSearchParams (LinkedIn tabs) needs a Suspense boundary */}
       <Suspense fallback={null}>
         <Sidebar open={navOpen} onClose={() => setNavOpen(false)} />

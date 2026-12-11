@@ -19,7 +19,7 @@ export default function OverviewPage() {
   const name = firstName(userStore.get()?.name);
 
   return (
-    <main className="mx-auto w-full max-w-[1600px] p-6 lg:p-8">
+    <main className="mx-auto w-full max-w-[1600px] p-4 sm:p-6 lg:p-8">
       {state.status === "loading" && <OverviewSkeleton />}
 
       {state.status === "error" && <OverviewError message={state.message} onRetry={retry} />}

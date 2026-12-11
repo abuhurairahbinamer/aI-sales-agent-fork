@@ -3,6 +3,7 @@
 import { cn } from "cn";
 import { CheckCircle2, Info, Lightbulb, TriangleAlert, type LucideIcon } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { ScrollableTablist } from "@/components/ui/scrollable-tablist";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { CARD_LIFT, ICON_POP, TAB_HOVER, TONES, type Tone } from "@/features/settings/components/settings-ui";
 
@@ -17,7 +18,7 @@ export function PageHeader({ title, description, actions }: { title: string; des
         <p className="text-sm text-muted-foreground">{description}</p>
       </div>
       {/* Buttons wrap onto a second line rather than squeezing the title */}
-      {actions && <div className="flex flex-wrap items-center gap-2 sm:justify-end">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2 max-sm:justify-end sm:justify-end">{actions}</div>}
     </header>
   );
 }
@@ -35,9 +36,10 @@ export type StepDef = { label: string; hint?: string; count?: number; icon: Luci
 /** Horizontal step strip used by Profile Optimizer (3 steps) and Content Engine (5 steps). */
 export function StepStrip({ steps }: { steps: StepDef[] }) {
   return (
-    <ol className={cn("grid gap-3", steps.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2 lg:grid-cols-5")}>
+    // Phones, 5-step strip (Content Engine): three boxes on the first row, two wider ones on the second, instead of five stacked rows.
+    <ol className={cn("grid gap-3", steps.length === 3 ? "sm:grid-cols-3" : "max-sm:grid-cols-6 max-sm:gap-2 sm:grid-cols-2 lg:grid-cols-5")}>
       {steps.map((s, i) => (
-        <li key={s.label} className={cn("flex items-center gap-3 rounded-xl border border-border bg-card p-3", CARD_LIFT)}>
+        <li key={s.label} className={cn("flex items-center gap-3 rounded-xl border border-border bg-card p-3", steps.length !== 3 && "max-sm:flex-col max-sm:items-start max-sm:gap-2 max-sm:p-2.5", steps.length !== 3 && (i < 3 ? "max-sm:col-span-2" : "max-sm:col-span-3"), CARD_LIFT)}>
           <IconTile icon={s.icon} tone={s.tone} />
           <div className="min-w-0">
             <p className="text-[11px] font-medium text-muted-foreground">
@@ -67,7 +69,7 @@ export function TabBar<T extends string>({
   aside?: React.ReactNode;
 }) {
   const list = (
-    <div role="tablist" aria-label={label} className={cn("flex items-center gap-1 overflow-x-auto whitespace-nowrap [scrollbar-width:none] sm:gap-2 [&::-webkit-scrollbar]:hidden", aside ? "min-w-0 flex-1" : "w-full border-b border-border")}>
+    <ScrollableTablist role="tablist" aria-label={label} wrapperClassName={aside ? "min-w-0 flex-1" : "w-full"} className={cn("flex items-center gap-1 overflow-x-auto whitespace-nowrap [scrollbar-width:none] sm:gap-2 [&::-webkit-scrollbar]:hidden", aside ? "min-w-0 flex-1" : "w-full border-b border-border")}>
       {tabs.map((t) => {
         const active = t.id === value;
         return (
@@ -91,7 +93,7 @@ export function TabBar<T extends string>({
           </button>
         );
       })}
-    </div>
+    </ScrollableTablist>
   );
   if (!aside) return list;
   // The line under the tabs belongs to this wrapper so it runs under the search box too. On phones the search sits above the tabs.

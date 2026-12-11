@@ -34,11 +34,15 @@ export function JobRow({ job, busy, onRetry, onCancel, onDelete, onView, onOpenL
       <TableCell className="overflow-hidden px-4 py-2 font-medium text-foreground" title={job.title}>
         <div className="flex min-w-0 items-center gap-2 overflow-hidden">
           <JobIcon job={job} />
-          <span className="min-w-0 whitespace-normal break-words">{job.title}</span>
+          <div className="min-w-0">
+            <span className="block whitespace-normal break-words">{job.title}</span>
+            {/* the Lead and Agent columns are hidden on phones, so they show here instead */}
+            <span className="mt-0.5 block text-xs font-normal whitespace-normal text-muted-foreground [overflow-wrap:anywhere] md:hidden">{[hasLead ? job.lead.name : job.lead.context || "General activity", job.agent].filter(Boolean).join(" · ")}</span>
+          </div>
         </div>
       </TableCell>
 
-      <TableCell className="overflow-hidden px-4 py-2 text-foreground" title={hasLead ? `${job.lead.name} · ${job.lead.context}` : job.lead.context}>
+      <TableCell className="hidden overflow-hidden px-4 py-2 text-foreground md:table-cell" title={hasLead ? `${job.lead.name} · ${job.lead.context}` : job.lead.context}>
         <span className="block whitespace-normal [overflow-wrap:anywhere]">
           {hasLead ? (
             <>
@@ -51,7 +55,7 @@ export function JobRow({ job, busy, onRetry, onCancel, onDelete, onView, onOpenL
         </span>
       </TableCell>
 
-      <TableCell className="overflow-hidden px-4 py-2 text-muted-foreground" title={job.agent}>
+      <TableCell className="hidden overflow-hidden px-4 py-2 text-muted-foreground md:table-cell" title={job.agent}>
         <span className="block whitespace-normal [overflow-wrap:anywhere]">{job.agent}</span>
       </TableCell>
 

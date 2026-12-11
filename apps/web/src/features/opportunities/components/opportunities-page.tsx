@@ -81,7 +81,7 @@ export function OpportunitiesPage() {
   };
 
   return (
-    <main className="mx-auto w-full max-w-[1280px] p-6 lg:p-8">
+    <main className="mx-auto w-full max-w-[1280px] p-4 sm:p-6 lg:p-8">
       <div className="flex w-full flex-col gap-5">
         <Reveal>
           <header className="flex flex-col gap-1">
@@ -125,7 +125,7 @@ export function OpportunitiesPage() {
                         </p>
                       </div>
                       <div className="flex items-center gap-2 self-end sm:self-auto">
-                        <OptionSelect aria-label="Sort opportunities" value={sort} onValueChange={(v) => setSort(v as SortKey)} options={SORT_OPTIONS} className="w-48 text-xs" />
+                        <OptionSelect aria-label="Sort opportunities" value={sort} onValueChange={(v) => setSort(v as SortKey)} options={SORT_OPTIONS} className="w-40 text-xs sm:w-48" />
                         <Button variant="outline" size="lg" className={TONES.violet.btn} onClick={() => exportOpportunitiesCsv(items)}>
                           <Download />
                           Export

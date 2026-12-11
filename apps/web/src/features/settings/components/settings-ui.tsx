@@ -78,7 +78,7 @@ export function SectionCard({
 }) {
   const t = TONES[tone];
   return (
-    <section className={cn("group/card relative flex flex-col gap-6 overflow-hidden rounded-xl border border-border bg-card p-6", CARD_HOVER, className)}>
+    <section className={cn("group/card relative flex flex-col gap-6 overflow-hidden rounded-xl border border-border bg-card p-6 max-sm:gap-4 max-sm:p-4", CARD_HOVER, className)}>
       <div className={cn("absolute inset-x-0 top-0 h-0.5", t.bar)} />
       <div className="flex flex-col justify-between gap-3 border-b border-border pb-4 sm:flex-row sm:items-center">
         <div className="min-w-0">
@@ -88,9 +88,9 @@ export function SectionCard({
             </span>
             {title}
           </h2>
-          {description && <p className="mt-2 pl-[42px] text-xs leading-relaxed text-muted-foreground">{description}</p>}
+          {description && <p className="mt-2 pl-[42px] text-xs leading-relaxed text-muted-foreground max-sm:pl-0 max-sm:text-left">{description}</p>}
         </div>
-        {aside}
+        {aside && <div className="max-sm:flex max-sm:justify-end sm:contents">{aside}</div>}
       </div>
       {children}
     </section>

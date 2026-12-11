@@ -275,10 +275,49 @@ export function Connections({ initialTab = "engaged" }: { initialTab?: TabId }) 
     toast.success("Strategy updated");
   };
 
+  /** Same buttons in the desktop table and the phone / tablet cards, so a change is made once. */
+  const renderActions = (l: Lead, className: string) => (
+    <div className={className}>
+      {open(l) && <Button size="sm" variant="outline" className={cn(ACT, OUT.violet)} onClick={() => setNoteLead(l)}><Pencil /> Edit note</Button>}
+      {open(l) && l.url && <LinkButton size="sm" variant="outline" className={cn(ACT, OUT.primary)} title="Copy your note, then open this person's LinkedIn inbox" href={linkedinMessageUrl(l.url) ?? normalizeLinkedInProfileUrl(l.url) ?? l.url} onClick={() => messageOnLinkedIn(l)}><MessageSquare /> Copy &amp; open inbox</LinkButton>}
+      {l.status === "approved" && <Button size="sm" variant="outline" className={cn(ACT, OUT.success)} onClick={() => markSent(l)}><Check /> I sent it</Button>}
+      {l.status === "pending" && l.url && <LinkButton size="sm" variant="outline" className={cn(ACT, OUT.info)} href={linkedinMessageUrl(l.url) ?? normalizeLinkedInProfileUrl(l.url) ?? l.url}><MessageSquare /> Check reply / follow</LinkButton>}
+      {l.status === "pending" && <DropdownMenu>
+        <DropdownMenuTrigger className={cn(ACT, "inline-flex cursor-pointer items-center border border-border bg-background transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring")}>Update status<ChevronDown className="size-3.5"/></DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="min-w-44">
+          <DropdownMenuItem onClick={() => setConfirm({ kind: "connected", lead: l })}><Users/>Mark connected</DropdownMenuItem>
+          <DropdownMenuItem variant="destructive" onClick={() => setConfirm({ kind: "withdraw", lead: l })}><Ban/>Mark withdrawn</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>}
+      {/* Add to Leads exists only on the Connected tab. */}
+      {tab === "connected" && (l.crmLeadId ? <span className="px-2 text-xs font-medium text-success">In Leads</span> : <Button size="sm" variant="outline" className={cn(ACT, OUT.success)} onClick={() => void promoteToCrm(l)}><Plus /> Add to Leads</Button>)}
+      {/* Delete is last, a plain red icon (same as Content), and only until the person is in Leads. */}
+      {!l.crmLeadId && <Button size="icon" variant="ghost" aria-label={`Delete ${l.name}`} title="Delete person" className="size-8 rounded-lg text-destructive hover:bg-transparent hover:text-destructive dark:hover:bg-transparent" onClick={() => setConfirm({ kind: "delete", lead: l })}><Trash2 className="size-4" /></Button>}
+    </div>
+  );
+  const renderStatus = (l: Lead) => (
+    <>
+      {l.status === "suggested" && <Pill tone="warning">Suggested</Pill>}
+      {l.status === "approved" && <Pill tone="success">Approved</Pill>}
+      {l.status === "pending" && <Pill tone="primary"><Clock className="size-3" /> Awaiting acceptance</Pill>}
+      {l.status === "connected" && <Pill tone="success"><Users className="size-3" /> Connected</Pill>}
+    </>
+  );
+  const renderDetail = (l: Lead) => {
+    const Icon = REASON_ICON[l.reasonKind];
+    return (
+      <>
+        {tab === "pending" ? fmtDate(l.sentAt) : tab === "connected" ? fmtDate(l.connectedAt) : (
+          <span className="flex items-start gap-2"><Icon className={cn("mt-0.5 size-3.5 shrink-0", REASON_TONE[l.reasonKind])} /><span>{l.reason}</span></span>
+        )}
+      </>
+    );
+  };
+
   const showSelect = tab === "engaged" || tab === "buyers";
 
   return (
-    <main className={cn("mx-auto flex w-full max-w-[1280px] flex-col gap-6 p-6 lg:p-8", HOVER_BUTTONS)}>
+    <main className={cn("mx-auto flex w-full max-w-[1280px] flex-col gap-6 p-4 sm:p-6 lg:p-8", HOVER_BUTTONS)}>
       <PageHeader
         title="Engagement & Connections"
         description="Import LinkedIn contacts or add people manually, then track connection status and send notes yourself on LinkedIn."
@@ -387,8 +426,8 @@ export function Connections({ initialTab = "engaged" }: { initialTab?: TabId }) 
         </div>
       ) : (
         <div className={cn("overflow-hidden rounded-xl border border-border bg-card", CARD_HOVER)}>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[1180px] text-left text-sm">
+          <div className="hidden overflow-x-auto xl:block">
+            <table className="w-full min-w-[900px] text-left text-sm">
               <thead className="border-b border-border bg-secondary/40 text-xs text-muted-foreground">
                 <tr>
                   {showSelect && (
@@ -404,7 +443,6 @@ export function Connections({ initialTab = "engaged" }: { initialTab?: TabId }) 
               </thead>
               <tbody className="divide-y divide-border">
                 {visible.map((l, i) => {
-                  const Icon = REASON_ICON[l.reasonKind];
                   return (
                     <tr key={l.id} className={cn("align-middle transition-colors hover:bg-muted/60", selected.has(l.id) && "bg-primary-soft/60")}>
                       {showSelect && (
@@ -420,34 +458,13 @@ export function Connections({ initialTab = "engaged" }: { initialTab?: TabId }) 
                         </div>
                       </td>
                       <td className="max-w-xs px-4 py-3 text-muted-foreground">
-                        {tab === "pending" ? fmtDate(l.sentAt) : tab === "connected" ? fmtDate(l.connectedAt) : (
-                          <span className="flex items-start gap-2"><Icon className={cn("mt-0.5 size-3.5 shrink-0", REASON_TONE[l.reasonKind])} /><span>{l.reason}</span></span>
-                        )}
+                        {renderDetail(l)}
                       </td>
                       <td className="px-4 py-3">
-                        {l.status === "suggested" && <Pill tone="warning">Suggested</Pill>}
-                        {l.status === "approved" && <Pill tone="success">Approved</Pill>}
-                        {l.status === "pending" && <Pill tone="primary"><Clock className="size-3" /> Awaiting acceptance</Pill>}
-                        {l.status === "connected" && <Pill tone="success"><Users className="size-3" /> Connected</Pill>}
+                        {renderStatus(l)}
                       </td>
                       <td className="px-4 py-3 align-middle">
-                        <div className="flex min-h-8 flex-nowrap items-center justify-end gap-2">
-                          {open(l) && <Button size="sm" variant="outline" className={cn(ACT, OUT.violet)} onClick={() => setNoteLead(l)}><Pencil /> Edit note</Button>}
-                          {open(l) && l.url && <LinkButton size="sm" variant="outline" className={cn(ACT, OUT.primary)} title="Copy your note, then open this person's LinkedIn inbox" href={linkedinMessageUrl(l.url) ?? normalizeLinkedInProfileUrl(l.url) ?? l.url} onClick={() => messageOnLinkedIn(l)}><MessageSquare /> Copy &amp; open inbox</LinkButton>}
-                          {l.status === "approved" && <Button size="sm" variant="outline" className={cn(ACT, OUT.success)} onClick={() => markSent(l)}><Check /> I sent it</Button>}
-                          {l.status === "pending" && l.url && <LinkButton size="sm" variant="outline" className={cn(ACT, OUT.info)} href={linkedinMessageUrl(l.url) ?? normalizeLinkedInProfileUrl(l.url) ?? l.url}><MessageSquare /> Check reply / follow</LinkButton>}
-                          {l.status === "pending" && <DropdownMenu>
-                            <DropdownMenuTrigger className={cn(ACT, "inline-flex cursor-pointer items-center border border-border bg-background transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring")}>Update status<ChevronDown className="size-3.5"/></DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" className="min-w-44">
-                              <DropdownMenuItem onClick={() => setConfirm({ kind: "connected", lead: l })}><Users/>Mark connected</DropdownMenuItem>
-                              <DropdownMenuItem variant="destructive" onClick={() => setConfirm({ kind: "withdraw", lead: l })}><Ban/>Mark withdrawn</DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>}
-                          {/* Add to Leads exists only on the Connected tab. */}
-                          {tab === "connected" && (l.crmLeadId ? <span className="px-2 text-xs font-medium text-success">In Leads</span> : <Button size="sm" variant="outline" className={cn(ACT, OUT.success)} onClick={() => void promoteToCrm(l)}><Plus /> Add to Leads</Button>)}
-                          {/* Delete is last, a plain red icon (same as Content), and only until the person is in Leads. */}
-                          {!l.crmLeadId && <Button size="icon" variant="ghost" aria-label={`Delete ${l.name}`} title="Delete person" className="size-8 rounded-lg text-destructive hover:bg-transparent hover:text-destructive dark:hover:bg-transparent" onClick={() => setConfirm({ kind: "delete", lead: l })}><Trash2 className="size-4" /></Button>}
-                        </div>
+                        {renderActions(l, "flex min-h-8 flex-wrap items-center justify-end gap-2")}
                       </td>
                     </tr>
                   );
@@ -455,6 +472,24 @@ export function Connections({ initialTab = "engaged" }: { initialTab?: TabId }) 
               </tbody>
             </table>
           </div>
+          {/* Phones and tablets: one card per person (single column on phones, two on tablets) instead of a table that scrolls sideways */}
+          <ul className="grid gap-px bg-border md:grid-cols-2 xl:hidden">
+            {visible.map((l, i) => (
+              <li key={l.id} className={cn("min-w-0 bg-card p-3 sm:p-4", selected.has(l.id) && "bg-primary-soft/60")}>
+                <div className="flex items-start gap-3">
+                  {showSelect && <div className="pt-1"><Check3 checked={selected.has(l.id)} onChange={() => toggle(l.id)} label={`Select ${l.name}`} /></div>}
+                  <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-full border text-xs font-semibold", TONES[avatarTone(l.id, visible[i - 1]?.id)].tile)}>{initials(l.name)}</span>
+                  <button type="button" onClick={() => setDetail(l)} className="min-w-0 flex-1 cursor-pointer rounded text-left outline-none transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring">
+                    <p className="[overflow-wrap:anywhere] font-medium text-foreground">{l.name}</p>
+                    {subtitle(l) && <p className="[overflow-wrap:anywhere] text-xs text-muted-foreground">{subtitle(l)}</p>}
+                  </button>
+                  <div className="shrink-0">{renderStatus(l)}</div>
+                </div>
+                <div className="mt-3 text-sm text-muted-foreground [overflow-wrap:anywhere]">{renderDetail(l)}</div>
+                {renderActions(l, "mt-3 flex flex-wrap items-center gap-2 max-md:justify-end")}
+              </li>
+            ))}
+          </ul>
           <div className="flex items-center justify-between border-t border-border px-4 py-3 text-xs text-muted-foreground">
             <span>Showing {(safePage - 1) * PAGE_SIZE + 1} to {Math.min(safePage * PAGE_SIZE, rows.length)} of {rows.length}</span>
             <div className="flex gap-2">
@@ -650,7 +685,7 @@ function StrategyForm({ value, onCancel, onSave }: { value: OutreachStrategy; on
         <DialogDescription>Set a target and cadence you agree with. The app prepares notes but does not send invitations.</DialogDescription>
       </DialogHeader>
       <Field label="Who to target" htmlFor="who"><Textarea id="who" rows={2} value={who} onChange={(e) => setWho(e.target.value)} /></Field>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field label="Daily target" htmlFor="perDay"><Input id="perDay" type="number" min={1} max={40} value={perDay} onChange={(e) => setPerDay(e.target.value)} className={inputCls} /></Field>
         <Field label="Follow up after (days)" htmlFor="days"><Input id="days" type="number" min={1} max={30} value={days} onChange={(e) => setDays(e.target.value)} className={inputCls} /></Field>
       </div>
@@ -699,7 +734,7 @@ function AddPersonDialog({ open, onOpenChange, onAdd }: { open: boolean; onOpenC
             <DialogDescription>Add someone you want to connect with. They go into Target buyers for approval.</DialogDescription>
           </DialogHeader>
           <Field label="Full name" htmlFor="pn"><Input id="pn" value={name} onChange={(e) => setName(e.target.value)} className={inputCls} /></Field>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field label="Role" htmlFor="pr"><Input id="pr" value={role} onChange={(e) => setRole(e.target.value)} className={inputCls} /></Field>
             <Field label="Company" htmlFor="pc"><Input id="pc" value={company} onChange={(e) => setCompany(e.target.value)} className={inputCls} /></Field>
           </div>

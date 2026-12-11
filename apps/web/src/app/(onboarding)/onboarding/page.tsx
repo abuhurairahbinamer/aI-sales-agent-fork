@@ -141,7 +141,7 @@ function OnboardingForm({ initial }: { initial: Partial<OnboardingValues> }) {
   ][step];
 
   return (
-    <div className="relative isolate min-h-screen">
+    <div className="relative isolate min-h-dvh">
       <Backdrop />
       <header className="relative z-10 flex h-16 items-center border-b border-[#232A3B] px-6">
         <div className="flex items-center gap-2.5">
@@ -267,7 +267,7 @@ function OnboardingForm({ initial }: { initial: Partial<OnboardingValues> }) {
             {step === 3 && (
               <div className="flex flex-col gap-3">
                 <Section icon={0} title="Company" onEdit={() => edit(0)}>
-                  <div className="grid grid-cols-2 gap-x-4 gap-y-3">
+                  <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
                     <Row label="Company name"><Text v={v.companyName} /></Row>
                     <Row label="Website"><Text v={v.websiteUrl} /></Row>
                     <Row label="Industry"><Text v={INDUSTRIES.find(([k]) => k === v.industry)?.[1]} /></Row>
@@ -339,7 +339,7 @@ export default function OnboardingPage() {
 
   if (!initial) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-[#A8B3C7]">
+      <div className="flex min-h-dvh items-center justify-center text-[#A8B3C7]">
         <Loader2 className="animate-spin" size={22} />
       </div>
     );

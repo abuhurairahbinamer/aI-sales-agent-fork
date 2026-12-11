@@ -53,7 +53,7 @@ function NotificationsForm({ initial }: { initial: NotificationRule[] }) {
               </div>
               <p className="text-xs text-muted-foreground">{r.description}</p>
             </div>
-            <div className="flex shrink-0 items-center gap-4">
+            <div className="flex shrink-0 items-center gap-4 max-sm:self-end">
               {(
                 [
                   ["email", "Email"],
